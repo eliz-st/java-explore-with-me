@@ -1,9 +1,11 @@
 package ru.practicum.stats.client;
 
 import org.junit.jupiter.api.Test;
+import org.springframework.context.annotation.AnnotationConfigApplicationContext;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.test.web.client.MockRestServiceServer;
 import org.springframework.web.client.RestTemplate;
 import ru.practicum.stats.dto.EndpointHitDto;
@@ -88,5 +90,22 @@ class StatsClientTest {
         assertEquals(1L, result.getFirst().getHits());
 
         server.verify();
+    }
+
+    @Test
+    void shouldReadServerUrlFromProperties() {
+        try (AnnotationConfigApplicationContext context =
+                     new AnnotationConfigApplicationContext(StatsClientConfig.class)) {
+
+            String expectedUrl = context.getEnvironment()
+                    .getRequiredProperty("stats-server.url");
+
+            StatsClient client = context.getBean(StatsClient.class);
+
+            assertEquals(
+                    expectedUrl,
+                    ReflectionTestUtils.getField(client, "serverUrl")
+            );
+        }
     }
 }
